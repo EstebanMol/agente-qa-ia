@@ -186,10 +186,25 @@ async function main() {
 
         console.log("\nProcesamiento finalizado correctamente.");
 
-    } catch (error) {
-        console.error("\nError durante el procesamiento:");
-        console.error(error.message);
-    }
+        } catch (error) {
+            console.error("\nError durante el procesamiento:");
+
+            if (error.message.includes("Falta configurar OPENAI_API_KEY")) {
+                console.error(
+                    "Verificá que OPENAI_API_KEY esté definida correctamente en el archivo .env."
+                );
+            } else if (error.code === "ENOENT") {
+                console.error(
+                    "No se encontró el archivo input/requirement.txt."
+                );
+            } else if (error.code === "EACCES" || error.code === "EPERM") {
+                console.error(
+                    "No hay permisos suficientes para leer input/requirement.txt."
+                );
+            } else {
+                console.error(error.message);
+            }
+        }
 }
 
 main();
