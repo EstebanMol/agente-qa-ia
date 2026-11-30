@@ -40,3 +40,11 @@ Estas ideas no representan funcionalidades existentes ni objetivos aprobados.
 ## Próximo objetivo propuesto
 
 Revisar el recorrido completo de validaciones de análisis y QA, identificar cualquier brecha de cobertura en los tests y proponer un cambio acotado antes de implementarlo. Este paso es una propuesta pendiente de priorización; no se considera una tarea aprobada.
+
+## Auditoría de validaciones — 2026-11-30
+
+**Comprobado:** Se realizó una auditoría general del núcleo de validaciones y una revisión puntual de `src/validators/analysis-validator.js`. Casos de entrada ejecutados en memoria confirmaron que el validador acepta raíces array y objetos vacíos; no valida de manera uniforme los tipos de las colecciones; puede lanzar excepciones ante elementos o campos malformados; no valida consistentemente tipo y formato de algunos IDs; y no detecta referencias duplicadas en `relatedRules`.
+
+No se modificó código ni se agregaron tests durante la auditoría.
+
+**Próximo paso propuesto:** revisar conjuntamente el schema de análisis, el validador, las instrucciones del agente y los tests para definir el contrato definitivo antes de implementar cambios. La implementación permanece pendiente de decisión; esta propuesta no constituye aprobación para modificar el comportamiento.
