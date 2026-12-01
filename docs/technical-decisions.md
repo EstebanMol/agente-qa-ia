@@ -98,6 +98,16 @@ Cada decisión indica su estado:
 
 **Estado:** implementada.
 
+## 10. Código de salida del proceso y clasificación de errores
+
+**Decisión adoptada:** finalizar con código `0` únicamente cuando el análisis funcional y el diseño QA sean válidos. Cualquier ejecución fallida —incluidas validaciones inválidas, errores de configuración u OpenAI, respuestas incompletas, JSON inválido y excepciones inesperadas— debe finalizar con código `1`. No se asignarán códigos numéricos distintos por categoría en esta etapa. Se conservarán mensajes que permitan identificar el tipo de error y se utilizará `process.exitCode`, evitando `process.exit()`.
+
+**Motivo o problema que resuelve:** permitir que shells, automatizaciones y CI/CD distingan una ejecución exitosa de una fallida. Actualmente, el punto de entrada captura y muestra errores sin establecer un código de salida de error, por lo que puede finalizar con código `0` aunque el flujo haya fallado.
+
+**Consecuencia técnica:** implementada en `src/index.js`. El proceso conserva el código `0` cuando finaliza exitosamente y establece `process.exitCode = 1` ante cualquier fallo. Se incorporaron pruebas de integración que verifican los códigos de salida y la detención de etapas posteriores.
+
+**Estado:** implementada y verificada. La suite completa finalizó con 113 tests aprobados y 0 fallidos.
+
 ## Decisiones o detalles no confirmados
 
 - No se comprobó una decisión sobre reintentos ante errores de OpenAI.

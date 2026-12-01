@@ -5,6 +5,52 @@ import { designTests } from "./agents/qa-agent.js";
 import { validateQaDesign } from "./validators/qa-validator.js";
 import { readFile } from "node:fs/promises";
 
+function readErrorProperty(error, property) {
+    if (
+        error === null ||
+        (typeof error !== "object" && typeof error !== "function")
+    ) {
+        return undefined;
+    }
+
+    try {
+        return error[property];
+    } catch {
+        return undefined;
+    }
+}
+
+function reportFailure(error) {
+    process.exitCode = 1;
+
+    const rawMessage = readErrorProperty(error, "message");
+    const errorMessage = typeof rawMessage === "string" && rawMessage.length > 0
+        ? rawMessage
+        : typeof error === "string" && error.length > 0
+            ? error
+            : "Se produjo un error inesperado.";
+    const rawCode = readErrorProperty(error, "code");
+    const errorCode = typeof rawCode === "string" ? rawCode : undefined;
+
+    console.error("\nError durante el procesamiento:");
+
+    if (errorMessage.includes("Falta configurar OPENAI_API_KEY")) {
+        console.error(
+            "Verificá que OPENAI_API_KEY esté definida correctamente en el archivo .env."
+        );
+    } else if (errorCode === "ENOENT") {
+        console.error(
+            "No se encontró el archivo input/requirement.txt."
+        );
+    } else if (errorCode === "EACCES" || errorCode === "EPERM") {
+        console.error(
+            "No hay permisos suficientes para leer input/requirement.txt."
+        );
+    } else {
+        console.error(errorMessage);
+    }
+}
+
 async function main() {
     console.log("==================================");
     console.log("       AGENTE DE QA CON IA");
@@ -187,24 +233,8 @@ async function main() {
         console.log("\nProcesamiento finalizado correctamente.");
 
         } catch (error) {
-            console.error("\nError durante el procesamiento:");
-
-            if (error.message.includes("Falta configurar OPENAI_API_KEY")) {
-                console.error(
-                    "Verificá que OPENAI_API_KEY esté definida correctamente en el archivo .env."
-                );
-            } else if (error.code === "ENOENT") {
-                console.error(
-                    "No se encontró el archivo input/requirement.txt."
-                );
-            } else if (error.code === "EACCES" || error.code === "EPERM") {
-                console.error(
-                    "No hay permisos suficientes para leer input/requirement.txt."
-                );
-            } else {
-                console.error(error.message);
-            }
+            reportFailure(error);
         }
 }
 
-main();
+main().catch(reportFailure);

@@ -58,3 +58,29 @@ Se preservó la detección global de IDs duplicados y se incorporó la detecció
 Se incorporaron **12 tests de regresión** (8 iniciales y 4 adicionales para `expectedResult`). La suite completa finalizó con **105 tests aprobados y 0 fallidos** (`npm.cmd test`).
 
 **Commit de implementación:** `a8481fa` — Endurece validación del análisis funcional.
+
+## Auditoría de `validateQaDesign` — 2026-12-01
+
+**Comprobado:** Se revisaron el schema QA, las instrucciones del agente QA, `src/validators/qa-validator.js`, `src/utils/json-normalizer.js` y `tests/qa-validator.test.js`. La estructura de salida está definida por Structured Outputs; `validateQaDesign` agrega controles semánticos y de consistencia sin replicar el schema.
+
+La auditoría confirmó controles de referencias e IDs, cobertura declarada y efectiva, estados y valores de datos de prueba, y preparación para ejecución (`executionReadiness`). No se encontraron defectos funcionales confirmados que justifiquen modificar el validador. Se mantiene el contrato actual y no se duplican controles estructurales ya cubiertos por el schema.
+
+**Riesgos potenciales:** el comportamiento ante entradas malformadas depende del uso del validador fuera del flujo de Structured Outputs; además, las métricas efectivas quedan en `null` cuando la raíz de `coverage` es inválida, aunque se calculan a partir de referencias y análisis funcional. Estos casos requieren una decisión de contrato si se habilita el uso independiente del validador o se espera conservar métricas ante diseños inválidos.
+
+La auditoría se cerró sin cambios de código y sin ejecutar tests adicionales.
+
+## Auditoría de manejo de errores y códigos de salida — 2026-12-01
+
+**Comprobado:** La revisión de `src/index.js`, los agentes y el servicio OpenAI confirmó que los errores capturados se muestran en consola, pero no se establece `process.exitCode`. Por eso, los fallos de validación, configuración o servicio y las excepciones capturadas pueden finalizar con código `0`. La validación funcional inválida sí detiene el flujo antes del agente QA; los errores de servicio detienen la etapa que los produjo.
+
+**Decisión adoptada:** código `0` para la ejecución exitosa con análisis funcional y diseño QA válidos; código `1` para cualquier ejecución fallida. No se usarán códigos numéricos diferentes por categoría. Se conservarán mensajes que identifiquen el tipo de error y la implementación usará `process.exitCode`, no `process.exit()`. El detalle de la decisión está registrado en `docs/technical-decisions.md`, sección 10.
+
+**Implementación completada en `src/index.js`:** las ejecuciones exitosas conservan el código `0`; ante cualquier fallo se establece `process.exitCode = 1`. El manejo de excepciones admite valores lanzados sin propiedades `message` o `code` utilizables, conserva los mensajes existentes y no utiliza `process.exit()`.
+
+**Pruebas de integración:** se agregaron `tests/index-exit-code.test.js` y `tests/throw-plain-object-preload.mjs`. Las pruebas ejecutan `node src/index.js` como proceso hijo y simulan OpenAI mediante un servidor HTTP local con una API key ficticia, sin realizar llamadas a la API real ni consumir créditos. Se verificó la redirección efectiva con `OPENAI_BASE_URL`; los escenarios cubiertos son éxito, análisis inválido con detención del agente QA, diseño QA inválido, error de autenticación, respuesta incompleta, JSON inválido y excepciones inesperadas, incluso un objeto lanzado sin `message` ni `code`.
+
+**Verificación:** la suite completa finalizó con **113 tests aprobados y 0 fallidos** (`npm.cmd test`); `git diff --check` no presentó errores.
+
+**Revisión técnica:** no se encontraron defectos confirmados en el contrato de salida ni en la limpieza normal de procesos hijos y servidor local. Se señaló como riesgo potencial que las pruebas no bloquean explícitamente todo acceso de red externo si una futura versión del SDK dejara de respetar `OPENAI_BASE_URL`; con la versión utilizada, la redirección fue comprobada y las solicitudes de integración llegan al servidor local.
+
+La auditoría inicial no modificó código ni ejecutó tests; la implementación y las verificaciones posteriores quedan registradas arriba. Las pruebas de integración quedan cerradas; no quedan tareas pendientes para este contrato.
