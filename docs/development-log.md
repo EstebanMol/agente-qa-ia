@@ -21,7 +21,7 @@ El código actual incluye los módulos y controles asociados a esos avances. Los
 
 ## Calidad y pruebas
 
-**Comprobado:** `npm.cmd test` ejecutó la suite actual con **93 tests aprobados y 0 fallidos**. La prueba cubre validadores de análisis y QA, normalización JSON, cliente OpenAI y traducción de errores.
+**Comprobado:** `npm.cmd test` ejecutó la suite actual con **113 tests aprobados y 0 fallidos**. La suite cubre validadores de análisis y QA, normalización JSON, cliente y errores OpenAI, y pruebas de integración del flujo y sus códigos de salida.
 
 El comando `npm test` no pudo ejecutarse directamente porque PowerShell bloqueó `npm.ps1` según la política de ejecución. Se ejecutó el comando equivalente `npm.cmd test`.
 
@@ -37,9 +37,9 @@ El comando `npm test` no pudo ejecutarse directamente porque PowerShell bloqueó
 
 Estas ideas no representan funcionalidades existentes ni objetivos aprobados.
 
-## Próximo objetivo propuesto
+## Próxima tarea
 
-Revisar el recorrido completo de validaciones de análisis y QA, identificar cualquier brecha de cobertura en los tests y proponer un cambio acotado antes de implementarlo. Este paso es una propuesta pendiente de priorización; no se considera una tarea aprobada.
+No hay una nueva funcionalidad seleccionada. La próxima tarea se definirá después de revisar el estado y las prioridades del proyecto al reanudar el trabajo.
 
 ## Auditoría de validaciones — 2026-11-30
 
@@ -84,3 +84,12 @@ La auditoría se cerró sin cambios de código y sin ejecutar tests adicionales.
 **Revisión técnica:** no se encontraron defectos confirmados en el contrato de salida ni en la limpieza normal de procesos hijos y servidor local. Se señaló como riesgo potencial que las pruebas no bloquean explícitamente todo acceso de red externo si una futura versión del SDK dejara de respetar `OPENAI_BASE_URL`; con la versión utilizada, la redirección fue comprobada y las solicitudes de integración llegan al servidor local.
 
 La auditoría inicial no modificó código ni ejecutó tests; la implementación y las verificaciones posteriores quedan registradas arriba. Las pruebas de integración quedan cerradas; no quedan tareas pendientes para este contrato.
+
+**Commit y publicación:** `217b1c8` — `Completa contrato de códigos de salida QA`. Publicado correctamente en `origin/main`; al cierre, `main` estaba sincronizada con GitHub y el directorio de trabajo limpio.
+
+## Punto de reanudación
+
+- Último estado confirmado al 2026-12-01: rama `main` sincronizada con `origin/main`, commit `217b1c8`, directorio de trabajo limpio.
+- Al comenzar desde la PC de la oficina, verificar primero el estado con `git status`; ejecutar `git pull origin main` si corresponde.
+- Antes de iniciar una nueva tarea, leer `AGENTS.md`, `docs/architecture.md`, `docs/technical-decisions.md` y `docs/development-log.md`.
+- No hay una nueva funcionalidad seleccionada. Definir la próxima tarea después de revisar el estado y las prioridades del proyecto.
