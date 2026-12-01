@@ -48,3 +48,13 @@ Revisar el recorrido completo de validaciones de análisis y QA, identificar cua
 No se modificó código ni se agregaron tests durante la auditoría.
 
 **Próximo paso propuesto:** revisar conjuntamente el schema de análisis, el validador, las instrucciones del agente y los tests para definir el contrato definitivo antes de implementar cambios. La implementación permanece pendiente de decisión; esta propuesta no constituye aprobación para modificar el comportamiento.
+
+## Cierre del endurecimiento de `validateAnalysis` — 2026-12-01
+
+**Comprobado:** Se endureció `validateAnalysis` para manejar estructuras malformadas sin provocar excepciones ni generar errores secundarios engañosos. El validador exige que existan y sean arrays las cinco colecciones que recorre: `businessRules`, `positiveScenarios`, `negativeScenarios`, `testCases` y `openQuestions`. Los IDs deben ser strings no vacíos después de aplicar `trim()` para comprobar su contenido; se conservan sus valores originales y la comparación existente.
+
+Se preservó la detección global de IDs duplicados y se incorporó la detección de referencias `relatedRules` inexistentes y duplicadas. También se conservaron las validaciones semánticas existentes, incluida la coherencia de `expectedResult` para los estados `defined` y `pending`, y la advertencia por reglas inferidas sin evidencia.
+
+Se incorporaron **12 tests de regresión** (8 iniciales y 4 adicionales para `expectedResult`). La suite completa finalizó con **105 tests aprobados y 0 fallidos** (`npm.cmd test`).
+
+**Commit de implementación:** `a8481fa` — Endurece validación del análisis funcional.
