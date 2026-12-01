@@ -17,11 +17,11 @@
 - `0781ba1` — Implementa normalización y validación de estructuras JSON en QA.
 - `5a7da03` — Mejora validación de datos de prueba QA.
 
-El código actual incluye los módulos y controles asociados a esos avances. Los documentos `AGENTS.md` y `docs/` aparecen como no rastreados en el estado del repositorio; no se atribuyen a commits.
+El código actual incluye los módulos y controles asociados a esos avances. `AGENTS.md` y los documentos de `docs/` están rastreados en el repositorio.
 
 ## Calidad y pruebas
 
-**Comprobado:** `npm.cmd test` ejecutó la suite actual con **113 tests aprobados y 0 fallidos**. La suite cubre validadores de análisis y QA, normalización JSON, cliente y errores OpenAI, y pruebas de integración del flujo y sus códigos de salida.
+**Último resultado comprobado (2026-12-01):** `npm.cmd test` finalizó con **113 tests aprobados y 0 fallidos**. La suite cubre validadores de análisis y QA, normalización JSON, cliente y errores OpenAI, y pruebas de integración del flujo y sus códigos de salida. No se ejecutaron pruebas nuevas durante la revisión de contexto ni durante esta actualización documental.
 
 El comando `npm test` no pudo ejecutarse directamente porque PowerShell bloqueó `npm.ps1` según la política de ejecución. Se ejecutó el comando equivalente `npm.cmd test`.
 
@@ -39,7 +39,9 @@ Estas ideas no representan funcionalidades existentes ni objetivos aprobados.
 
 ## Próxima tarea
 
-No hay una nueva funcionalidad seleccionada. La próxima tarea se definirá después de revisar el estado y las prioridades del proyecto al reanudar el trabajo.
+**Prioridad acordada para la siguiente etapa:** auditar la trazabilidad de la evidencia del análisis funcional. La auditoría revisará cómo se genera, conserva y valida la evidencia explícita, incluyendo la relación entre esa evidencia y el requerimiento original.
+
+Antes de implementar cambios, se deberá definir y acordar el contrato funcional para comparar evidencia con el requerimiento, contemplando diferencias de formato y evitando falsos rechazos. La implementación no debe iniciarse hasta que ese contrato esté acordado. Esta prioridad es una tarea futura; no representa una funcionalidad implementada ni autoriza cambios de código por sí sola.
 
 ## Auditoría de validaciones — 2026-11-30
 
@@ -85,11 +87,11 @@ La auditoría se cerró sin cambios de código y sin ejecutar tests adicionales.
 
 La auditoría inicial no modificó código ni ejecutó tests; la implementación y las verificaciones posteriores quedan registradas arriba. Las pruebas de integración quedan cerradas; no quedan tareas pendientes para este contrato.
 
-**Commit y publicación:** `217b1c8` — `Completa contrato de códigos de salida QA`. Publicado correctamente en `origin/main`; al cierre, `main` estaba sincronizada con GitHub y el directorio de trabajo limpio.
+**Commit y publicación:** `217b1c8` — `Completa contrato de códigos de salida QA`. Publicado correctamente en `origin/main`; al cierre de esa implementación, `main` estaba sincronizada con GitHub y el directorio de trabajo limpio.
 
 ## Punto de reanudación
 
-- Último estado confirmado al 2026-12-01: rama `main` sincronizada con `origin/main`, commit `217b1c8`, directorio de trabajo limpio.
-- Al comenzar desde la PC de la oficina, verificar primero el estado con `git status`; ejecutar `git pull origin main` si corresponde.
+- Último estado confirmado al 2026-12-01: rama `main`, sincronizada con `origin/main`, commit `5c2c1b6` (`Actualiza estado y punto de reanudación del proyecto`) y directorio de trabajo limpio.
+- Para esta actualización documental, se comprobó que `main` sigue sincronizada con `origin/main`, que el último commit es `5c2c1b6` y que el directorio está limpio antes de editar este archivo. La actualización no modifica el código ni ejecuta pruebas.
 - Antes de iniciar una nueva tarea, leer `AGENTS.md`, `docs/architecture.md`, `docs/technical-decisions.md` y `docs/development-log.md`.
-- No hay una nueva funcionalidad seleccionada. Definir la próxima tarea después de revisar el estado y las prioridades del proyecto.
+- Próxima etapa: iniciar la auditoría de trazabilidad de evidencia del análisis funcional. Revisar generación, conservación y validación de evidencia explícita; definir y acordar primero la política de comparación con el requerimiento original, incluidas las diferencias de formato, para evitar falsos rechazos. No iniciar la implementación hasta acordar ese contrato funcional.
