@@ -6,14 +6,14 @@ import { validateQaDesign } from "../src/validators/qa-validator.js";
 // Análisis funcional simulado.
 const functionalAnalysis = {
     businessRules: [
-        { id: "RN-01" },
-        { id: "RN-02" }
+        { id: "RN-01", classification: "explicit" },
+        { id: "RN-02", classification: "explicit" }
     ],
     positiveScenarios: [
-        { id: "EP-01" }
+        { id: "EP-01", classification: "explicit" }
     ],
     negativeScenarios: [
-        { id: "EN-01" }
+        { id: "EN-01", classification: "explicit" }
     ]
 };
 
@@ -49,7 +49,8 @@ const qaDesign = {
             designTechnique: "use_case",
             designTechniqueReason: "Se utiliza para validar el flujo completo de consulta desde la perspectiva del usuario.",
             relatedRules: ["RN-01"],
-            relatedScenarios: ["EP-01"]
+            relatedScenarios: ["EP-01"],
+            classification: "confirmed"
             
         },
         {
@@ -73,7 +74,8 @@ const qaDesign = {
             designTechnique: "equivalence_partitioning",
             designTechniqueReason: "Se utiliza para verificar el comportamiento de una clase de equivalencia: IMEI sin sustracción vigente.",
             relatedRules: ["RN-02"],
-            relatedScenarios: ["EN-01"]
+            relatedScenarios: ["EN-01"],
+            classification: "confirmed"
         }
     ]
 };
@@ -1413,6 +1415,139 @@ test("Debe detectar escenarios relacionados duplicados en un caso de prueba", ()
             error.includes("duplicado")
         )
     );
+});
+
+test("Debe derivar confirmed con fuentes explícitas e inferred con fuentes inferidas o mixtas", () => {
+    const explicitResult = validateQaDesign(qaDesign, functionalAnalysis);
+    assert.equal(explicitResult.valid, true);
+
+    const inferredAnalysis = structuredClone(functionalAnalysis);
+    inferredAnalysis.businessRules[0].classification = "inferred";
+    const inferredDesign = structuredClone(qaDesign);
+    inferredDesign.testCases[0].classification = "inferred";
+    assert.equal(validateQaDesign(inferredDesign, inferredAnalysis).valid, true);
+
+    const mixedAnalysis = structuredClone(functionalAnalysis);
+    mixedAnalysis.positiveScenarios[0].classification = "inferred";
+    const mixedDesign = structuredClone(qaDesign);
+    mixedDesign.testCases[0].classification = "inferred";
+    assert.equal(validateQaDesign(mixedDesign, mixedAnalysis).valid, true);
+});
+
+test("Debe rechazar clasificación que no coincide con las fuentes", () => {
+    const mismatch = structuredClone(qaDesign);
+    mismatch.testCases[0].classification = "inferred";
+    const mismatchResult = validateQaDesign(mismatch, functionalAnalysis);
+    assert.equal(mismatchResult.valid, false);
+    assert.ok(mismatchResult.errors.some(error => error.includes("classification")));
+});
+
+test("Debe rechazar casos sin referencias", () => {
+    const noReferences = structuredClone(qaDesign);
+    noReferences.testCases[0].relatedRules = [];
+    noReferences.testCases[0].relatedScenarios = [];
+    noReferences.testCases[0].testType = "other";
+    noReferences.coverage.coveredRules = ["RN-02"];
+    noReferences.coverage.uncoveredRules = ["RN-01"];
+    noReferences.coverage.coveredScenarios = ["EN-01"];
+    noReferences.coverage.uncoveredScenarios = ["EP-01"];
+    const noReferencesResult = validateQaDesign(noReferences, functionalAnalysis);
+    assert.equal(noReferencesResult.valid, false);
+    assert.ok(noReferencesResult.errors.some(error =>
+        error.includes("TC-01") &&
+        error.includes("al menos una referencia total entre relatedRules y relatedScenarios")
+    ));
+});
+
+test("Debe rechazar fuentes existentes sin clasificación válida", () => {
+    const invalidAnalysis = structuredClone(functionalAnalysis);
+    delete invalidAnalysis.businessRules[0].classification;
+    const result = validateQaDesign(qaDesign, invalidAnalysis);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error => error.includes("classification")));
+});
+
+test("Debe diagnosticar referencias mal formadas sin lanzar excepciones", () => {
+    for (const malformed of [null, 42, { id: "RN-01" }]) {
+        const invalidDesign = structuredClone(qaDesign);
+        invalidDesign.testCases[0].relatedRules = malformed;
+        assert.doesNotThrow(() => {
+            const result = validateQaDesign(invalidDesign, functionalAnalysis);
+            assert.equal(result.valid, false);
+            assert.ok(result.errors.some(error => error.includes("relatedRules")));
+        });
+    }
+});
+
+test("Debe detectar duplicados inexistentes en ambas colecciones", () => {
+    const invalidDesign = structuredClone(qaDesign);
+    invalidDesign.testCases[0].relatedRules = ["RN-99", "RN-99"];
+    invalidDesign.testCases[0].relatedScenarios = ["EP-99", "EP-99"];
+
+    const result = validateQaDesign(invalidDesign, functionalAnalysis);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error => error.includes("regla inexistente (RN-99)")));
+    assert.ok(result.errors.some(error => error.includes("escenario inexistente (EP-99)")));
+    assert.ok(result.errors.some(error => error.includes("RN-99") && error.includes("duplicado en relatedRules")));
+    assert.ok(result.errors.some(error => error.includes("EP-99") && error.includes("duplicado en relatedScenarios")));
+});
+
+test("Debe exigir una referencia existente cuando todas las referencias son inexistentes", () => {
+    const invalidDesign = structuredClone(qaDesign);
+    invalidDesign.testCases[0].testType = "other";
+    invalidDesign.testCases[0].relatedRules = ["RN-99"];
+    invalidDesign.testCases[0].relatedScenarios = ["EP-99"];
+
+    const result = validateQaDesign(invalidDesign, functionalAnalysis);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error =>
+        error.includes("TC-01") &&
+        error.includes("al menos una referencia total entre relatedRules y relatedScenarios")
+    ));
+});
+
+test("No debe derivar classification si una colección no es un array", () => {
+    const invalidDesign = structuredClone(qaDesign);
+    invalidDesign.testCases[0].classification = "inferred";
+    invalidDesign.testCases[0].relatedRules = "RN-01";
+
+    const result = validateQaDesign(invalidDesign, functionalAnalysis);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error => error.includes("relatedRules debe ser un array")));
+    assert.ok(!result.errors.some(error => error.includes("classification debe ser")));
+});
+
+test("No debe derivar classification si hay una referencia malformada junto con una válida", () => {
+    const invalidDesign = structuredClone(qaDesign);
+    invalidDesign.testCases[0].classification = "inferred";
+    invalidDesign.testCases[0].relatedRules = ["RN-01", null];
+
+    const result = validateQaDesign(invalidDesign, functionalAnalysis);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error => error.includes("elemento inválido en relatedRules")));
+    assert.ok(!result.errors.some(error => error.includes("classification debe ser")));
+});
+
+test("No debe derivar classification si hay una referencia duplicada junto con otra válida", () => {
+    const invalidDesign = structuredClone(qaDesign);
+    invalidDesign.testCases[0].classification = "inferred";
+    invalidDesign.testCases[0].relatedRules = ["RN-01", "RN-01"];
+
+    const result = validateQaDesign(invalidDesign, functionalAnalysis);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error => error.includes("RN-01") && error.includes("duplicado en relatedRules")));
+    assert.ok(!result.errors.some(error => error.includes("classification debe ser")));
+});
+
+test("No debe derivar classification si hay una referencia inexistente junto con otra válida", () => {
+    const invalidDesign = structuredClone(qaDesign);
+    invalidDesign.testCases[0].classification = "inferred";
+    invalidDesign.testCases[0].relatedRules = ["RN-01", "RN-99"];
+
+    const result = validateQaDesign(invalidDesign, functionalAnalysis);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error => error.includes("regla inexistente (RN-99)")));
+    assert.ok(!result.errors.some(error => error.includes("classification debe ser")));
 });
 
 test("Debe calcular correctamente la cobertura efectiva de reglas y escenarios", () => {

@@ -203,11 +203,27 @@ riesgo y relevancia del escenario.
 
 Utiliza los identificadores originales del análisis recibido.
 
-relatedRules debe contener únicamente IDs de reglas existentes.
+Cada caso de prueba debe tener al menos una referencia entre relatedRules
+y relatedScenarios.
 
-relatedScenarios debe contener únicamente IDs de escenarios existentes.
+relatedRules debe contener únicamente IDs de reglas existentes en el
+análisis funcional recibido.
+
+relatedScenarios debe contener únicamente IDs de escenarios existentes
+en el análisis funcional recibido.
 
 No inventes identificadores de reglas ni escenarios.
+
+La clasificación del caso debe derivarse de las clasificaciones de todas
+sus fuentes referenciadas:
+- Si todas las fuentes tienen classification = explicit, utiliza
+  classification = confirmed.
+- Si al menos una fuente tiene classification = inferred, utiliza
+  classification = inferred, incluso cuando haya fuentes explicit e inferred.
+
+No asignes la clasificación arbitrariamente ni la bases en los estados
+de los datos de prueba. Si alguna fuente no tiene una clasificación válida,
+no inventes ni supongas su procedencia.
 
 7. COBERTURA
 

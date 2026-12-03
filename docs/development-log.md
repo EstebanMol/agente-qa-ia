@@ -4,7 +4,7 @@
 
 **Comprobado:** La aplicación lee `input/requirement.txt`, genera un análisis funcional con el agente de requerimientos, lo valida y, si es válido, lo entrega al agente QA para diseñar casos de prueba. Valida el diseño, muestra resultados y métricas en consola y termina. No se comprobó persistencia, ejecución automática de casos ni una interfaz web.
 
-**Estado de trazabilidad MVP:** etapas 1 y 2 completadas. La evidencia del análisis funcional se estructura y verifica contra la fuente; la integración QA de procedencia por referencias es el siguiente objetivo y sigue pendiente.
+**Estado de trazabilidad MVP:** etapas 1, 2 y 3 completadas. La evidencia del análisis funcional se estructura y verifica contra la fuente; el diseño QA exige referencias de origen y valida la procedencia de las clasificaciones generadas.
 
 ## Avances recientes
 
@@ -27,11 +27,19 @@ El código actual incluye los módulos y controles asociados a esos avances. `AG
 
 `validateAnalysis(analysis, requirement)` valida esas combinaciones y verifica citas completas con NFC, comparación sin distinguir mayúsculas, colapso y recorte externo limitados a espacio ASCII, tab, CR y LF. Detecta citas duplicadas dentro de cada afirmación; todas las apariciones duplicadas quedan sin verificar. Devuelve `evidenceMetrics` con estado `complete` o `partial`, preservando métricas independientes calculables. En `src/index.js`, los errores bloquean QA y las advertencias permiten continuar.
 
-Se conservaron las validaciones previas del análisis, cobertura efectiva QA, `executionReadiness` y códigos de salida. La integración que deriva y valida la clasificación QA a partir de las fuentes no forma parte de estas etapas y queda pendiente.
+Se conservaron las validaciones previas del análisis, cobertura efectiva QA, `executionReadiness` y códigos de salida. La integración de clasificación QA no formó parte de las etapas 1 y 2; se completó posteriormente en la etapa 3 registrada a continuación.
+
+## Cierre de etapa 3: trazabilidad de procedencia QA — 2026-12-03
+
+`validateQaDesign` exige al menos una referencia válida y existente entre `relatedRules` y `relatedScenarios` por caso. Comprueba formato, existencia y duplicados independientemente; valida que las fuentes tengan clasificación `explicit` o `inferred`; y deriva `confirmed` cuando todas son explícitas o `inferred` cuando alguna es inferida. No deriva ni compara la clasificación del caso si hay una colección mal formada, una referencia malformada, inexistente o duplicada, o una fuente con clasificación inválida.
+
+La implementación modificó `src/validators/qa-validator.js` y las pruebas de contrato/regresión modificaron `tests/qa-validator.test.js`. Se conservaron la cobertura declarada y efectiva, `executionReadiness`, estados de datos de prueba y códigos de salida.
+
+**Verificación:** `node --test tests/qa-validator.test.js` finalizó con **79 tests aprobados y 0 fallidos**. `npm.cmd test` finalizó con **144 tests aprobados y 0 fallidos**. `git diff --check` no informó errores. No se ejecutaron tests durante esta actualización documental.
 
 ## Calidad y pruebas
 
-**Último resultado comprobado antes de esta actualización documental (2026-12-03):** `npm.cmd test` finalizó con **133 tests aprobados y 0 fallidos**. `git diff --check` finalizó sin errores. No se ejecutaron tests durante esta actualización documental.
+**Resultados de verificación del cierre de etapa 3 (2026-12-03):** `node --test tests/qa-validator.test.js` finalizó con **79 tests aprobados y 0 fallidos**; `npm.cmd test`, con **144 tests aprobados y 0 fallidos**. `git diff --check` finalizó sin errores. No se ejecutaron tests durante esta actualización documental.
 
 El comando `npm test` no pudo ejecutarse directamente porque PowerShell bloqueó `npm.ps1` según la política de ejecución. Se ejecutó el comando equivalente `npm.cmd test`.
 
@@ -100,7 +108,7 @@ La auditoría inicial no modificó código ni ejecutó tests; la implementación
 ## Punto de reanudación
 
 - Al iniciar el cierre documental había cambios locales sin commit de las etapas 1 y 2. No se hizo commit ni push durante esas etapas ni durante esta actualización.
-- La última suite comprobada antes de esta actualización documental tuvo 133 tests aprobados y 0 fallidos; durante esta actualización no se ejecutaron tests.
+- La suite verificada para el cierre de etapa 3 tuvo 79 tests específicos de QA y 144 tests totales aprobados, sin fallos. Durante esta actualización documental no se ejecutaron tests.
 - Antes de iniciar una nueva tarea, leer `AGENTS.md`, `docs/architecture.md`, `docs/technical-decisions.md` y `docs/development-log.md`.
-- Próxima etapa: integrar la trazabilidad de procedencia en `src/agents/qa-agent.js` y `src/validators/qa-validator.js`: exigir fuentes en cada caso y validar la clasificación `confirmed`/`inferred` según las clasificaciones de `relatedRules` y `relatedScenarios`. Revisar y actualizar sus tests. No alterar cobertura efectiva, `executionReadiness` ni códigos de salida.
+- Próxima etapa: actualizar las instrucciones de `src/agents/qa-agent.js` para que expliquen explícitamente la clasificación derivada según la procedencia de las fuentes. La validación correspondiente en `src/validators/qa-validator.js` y sus pruebas quedó implementada y verificada en la etapa 3.
 - Siguen fuera del alcance actual: persistencia, API, interfaz web, versionado, historial de revisiones, revisión humana formal y matching aproximado de citas.

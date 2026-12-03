@@ -103,11 +103,11 @@ El validador contrasta cada cita explícita completa con el texto original del r
 
 `evidenceMetrics` informa conteos de afirmaciones explícitas e inferidas, citas evaluadas, verificadas y sin coincidencia, tasa de verificación y `metricsStatus` (`complete` o `partial`). Las métricas no computables se representan como `null`; la falta de una métrica no borra las métricas independientes que sí puedan calcularse. La tasa se redondea a dos decimales y es cero si no hay citas evaluadas. Los errores detienen QA; las advertencias permiten continuar.
 
-El contrato de los casos dentro del análisis funcional no se debe confundir con la clasificación de procedencia de los casos del agente QA. La derivación y validación de clasificación QA según las entidades de origen queda para la siguiente etapa.
+El contrato de los casos dentro del análisis funcional no se debe confundir con la clasificación de procedencia de los casos del agente QA. El diseño QA reutiliza `relatedRules` y `relatedScenarios`: cada caso debe tener al menos una referencia válida y existente. El validador comprueba formato, existencia, duplicados y que cada fuente tenga `classification` `explicit` o `inferred`. Solo cuando todas las referencias superan esos controles deriva la clasificación del caso: `confirmed` si todas las fuentes son explícitas e `inferred` si al menos una es inferida. Si alguna referencia o clasificación de fuente es inválida, no deriva ni compara la clasificación declarada.
 
 ### Validación del diseño QA
 
-`src/validators/qa-validator.js` exporta `validateQaDesign(qaDesign, functionalAnalysis)`. Comprueba la forma y referencias de los casos, las colecciones de reglas y escenarios, duplicados, coherencia entre tipos de prueba y técnicas, prioridades y sus justificaciones, datos de prueba y estado del resultado esperado.
+`src/validators/qa-validator.js` exporta `validateQaDesign(qaDesign, functionalAnalysis)`. Comprueba formato, existencia y duplicados de las referencias de cada caso; exige al menos una fuente válida y existente; valida las clasificaciones de las fuentes y deriva/verifica la clasificación QA (`confirmed` o `inferred`) únicamente cuando todas las referencias son válidas. También valida las colecciones de reglas y escenarios, coherencia entre tipos de prueba y técnicas, prioridades y sus justificaciones, datos de prueba y estado del resultado esperado.
 
 También contrasta la cobertura declarada con los IDs existentes y con las relaciones de los casos. Devuelve errores y advertencias, además de las métricas calculadas.
 

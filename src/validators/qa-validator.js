@@ -364,6 +364,11 @@ export function validateQaDesign(qaDesign, functionalAnalysis) {
     ...positiveScenarioIds,
     ...negativeScenarioIds,
   ]);
+  const sourceById = new Map([
+    ...businessRules.map((rule) => [rule.id, rule]),
+    ...positiveScenarios.map((scenario) => [scenario.id, scenario]),
+    ...negativeScenarios.map((scenario) => [scenario.id, scenario]),
+  ]);
 
   // Validar referencias de cada caso de prueba.
   if (Array.isArray(qaDesign.testCases)) {
@@ -396,42 +401,87 @@ export function validateQaDesign(qaDesign, functionalAnalysis) {
         );
       }
 
-      // Verificar reglas relacionadas.
-      if (!Array.isArray(testCase.relatedRules)) {
-        errors.push(`${testCase.id}: relatedRules debe ser un array.`);
-      } else {
-        detectDuplicateReferences(
-          testCase.relatedRules,
-          "relatedRules",
-          testCase.id,
-        );
-
-        testCase.relatedRules.forEach((ruleId) => {
-          if (!ruleIds.has(ruleId)) {
-            errors.push(
-              `${testCase.id}: referencia a una regla inexistente (${ruleId}).`,
-            );
+      // Validar formato de referencias antes de consultar sus IDs.
+      const references = [];
+      const referenceFieldIsArray = {};
+      let hasMalformedReference = false;
+      let hasDuplicateReference = false;
+      for (const [field, ids] of [
+        ["relatedRules", ruleIds],
+        ["relatedScenarios", scenarioIds],
+      ]) {
+        const values = testCase[field];
+        if (!Array.isArray(values)) {
+          errors.push(`${testCase.id}: ${field} debe ser un array.`);
+          referenceFieldIsArray[field] = false;
+          hasMalformedReference = true;
+          continue;
+        }
+        referenceFieldIsArray[field] = true;
+        const wellFormed = values.filter((id, index) => {
+          if (typeof id !== "string" || id.trim() === "") {
+            errors.push(`${testCase.id}: elemento inválido en ${field} en la posición ${index + 1}.`);
+            hasMalformedReference = true;
+            return false;
           }
+          return true;
         });
+
+        const idsSeen = new Set();
+        wellFormed.forEach((id) => {
+          if (idsSeen.has(id)) hasDuplicateReference = true;
+          idsSeen.add(id);
+        });
+        detectDuplicateReferences(wellFormed, field, testCase.id);
+        references.push(...wellFormed.map((id) => ({ id, field, ids })));
       }
 
-      // Verificar escenarios relacionados.
-      if (!Array.isArray(testCase.relatedScenarios)) {
-        errors.push(`${testCase.id}: relatedScenarios debe ser un array.`);
-      } else {
-        detectDuplicateReferences(
-          testCase.relatedScenarios,
-          "relatedScenarios",
-          testCase.id,
-        );
+      // Comprobar existencia de referencias con formato válido.
+      let hasNonexistentReference = false;
+      const existingReferences = references.filter(({ id, field, ids }) => {
+        if (!ids.has(id)) {
+          const label = field === "relatedRules" ? "regla" : "escenario";
+          errors.push(`${testCase.id}: referencia a ${label} inexistente (${id}).`);
+          hasNonexistentReference = true;
+          return false;
+        }
+        return true;
+      });
 
-        testCase.relatedScenarios.forEach((scenarioId) => {
-          if (!scenarioIds.has(scenarioId)) {
-            errors.push(
-              `${testCase.id}: referencia a un escenario inexistente (${scenarioId}).`,
-            );
-          }
-        });
+      const uniqueExistingReferences = existingReferences.filter(
+        ({ id, field }, index, all) =>
+          all.findIndex((reference) => reference.id === id && reference.field === field) === index,
+      );
+      const classifiedReferences = [];
+      let hasInvalidSourceClassification = false;
+      uniqueExistingReferences.forEach(({ id }) => {
+        const source = sourceById.get(id);
+        if (source.classification !== "explicit" && source.classification !== "inferred") {
+          errors.push(`${testCase.id}: la fuente ${id} tiene classification inválida; debe ser explicit o inferred.`);
+          hasInvalidSourceClassification = true;
+          return;
+        }
+        classifiedReferences.push(source.classification);
+      });
+
+      if (existingReferences.length === 0) {
+        errors.push(`${testCase.id}: cada caso QA necesita al menos una referencia total entre relatedRules y relatedScenarios.`);
+      }
+
+      const allReferencesAreValid =
+        referenceFieldIsArray.relatedRules === true &&
+        referenceFieldIsArray.relatedScenarios === true &&
+        !hasMalformedReference &&
+        !hasNonexistentReference &&
+        !hasDuplicateReference &&
+        !hasInvalidSourceClassification &&
+        classifiedReferences.length === references.length;
+
+      if (allReferencesAreValid && classifiedReferences.length > 0) {
+        const expectedClassification = classifiedReferences.includes("inferred") ? "inferred" : "confirmed";
+        if (testCase.classification !== expectedClassification) {
+          errors.push(`${testCase.id}: classification debe ser ${expectedClassification} según las fuentes referenciadas.`);
+        }
       }
 
       // Validar coherencia entre el tipo de prueba y los escenarios relacionados.

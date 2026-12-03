@@ -124,9 +124,9 @@ Cada decisión indica su estado:
 
 **Decisión adoptada:** reutilizar `relatedRules` y `relatedScenarios`; cada caso debe referenciar al menos una fuente. Si todas las fuentes son explícitas, la clasificación QA esperada es `confirmed`; si al menos una es inferida, es `inferred`. Para fuentes mixtas prevalece `inferred`. El validador debe comprobar primero existencia y duplicación de referencias, luego clasificación válida de las fuentes, derivar la clasificación esperada y compararla con la generada.
 
-**Consecuencia técnica:** no se agregan identificadores ni estructuras paralelas. No se incorporan estados de casos provisionales ni métricas nuevas de cobertura. La procedencia no modifica `executionReadiness`, cobertura efectiva ni códigos de salida; se conservan las validaciones QA existentes.
+**Consecuencia técnica:** no se agregan identificadores ni estructuras paralelas. No se incorporan estados de casos provisionales ni métricas nuevas de cobertura. La procedencia no modifica `executionReadiness`, cobertura efectiva ni códigos de salida; se conservan las validaciones QA existentes. `validateQaDesign` valida primero el formato de `relatedRules` y `relatedScenarios`, después existencia y duplicados dentro de cada colección, y luego la clasificación de las fuentes. Exige al menos una referencia válida y existente por caso. Solo deriva y compara la clasificación del caso cuando ambas colecciones son arrays, todas las referencias tienen formato válido, existen, no están duplicadas y sus fuentes se clasifican como `explicit` o `inferred`. Una referencia inválida bloquea la derivación; no se asignan valores por defecto ni se corrige la salida.
 
-**Estado:** decisión aprobada; implementación pendiente para la siguiente etapa del proyecto.
+**Estado:** decisión aprobada e implementación completada en la etapa 3. Las pruebas específicas de QA finalizaron con 79 aprobadas y 0 fallidas; la suite completa, con 144 aprobadas y 0 fallidas.
 
 ## Decisiones o detalles no confirmados
 
