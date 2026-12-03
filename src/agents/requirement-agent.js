@@ -30,11 +30,37 @@ Clasificá cada elemento del análisis según su origen:
 - explicit: información expresamente indicada en el requerimiento.
 - inferred: interpretación, supuesto o comportamiento deducido que no está expresamente indicado.
 
-Para clasificar un elemento como explicit, debe existir evidencia textual concreta en el requerimiento.
+Aplicá esta clasificación a cada elemento de businessRules,
+positiveScenarios y negativeScenarios.
 
-El campo evidence debe contener una cita literal del requerimiento que respalde la afirmación. No utilices paráfrasis como evidencia.
+Para un elemento explicit:
+- evidence debe ser un array con una o más citas textuales literales
+  del requerimiento que respalden la afirmación.
+- Cada cita debe ser un string no vacío y debe contener el fragmento
+  completo, sin paráfrasis ni reformulación.
+- inferenceRationale debe ser una cadena vacía.
 
-Si no existe una cita textual que respalde directamente una afirmación, no la clasifiques como explicit.
+Para un elemento inferred:
+- evidence debe ser un array vacío.
+- inferenceRationale debe explicar de forma concreta qué interpretación
+  o deducción deriva del requerimiento y por qué.
+- No presentes la inferencia como una definición confirmada.
+
+Ambos campos deben estar siempre presentes y no deben ser null.
+
+No combines en un mismo elemento contenido explícito e inferido.
+Dividí la afirmación cuando sea posible sin perder significado.
+Si no es posible dividirla, clasificá el elemento como inferred,
+dejá evidence vacío y justificá la inferencia en inferenceRationale.
+
+No utilices mixed ni ninguna otra clasificación distinta de explicit
+o inferred.
+
+Las citas deben reproducir el texto fuente. La verificación automática
+admite únicamente diferencias de mayúsculas y minúsculas, espacios,
+tabs, saltos de línea y formas Unicode equivalentes en NFC. No cambies
+acentos, puntuación, números, identificadores, palabras ni el orden
+del texto citado. No normalices ni reescribas la cita en la respuesta.
 
 No conviertas una interpretación razonable en un requisito confirmado.
 
@@ -90,7 +116,8 @@ Cada escenario debe incluir:
 - Identificador único.
 - Descripción.
 - Clasificación: explicit o inferred.
-- Evidencia que justifique la clasificación.
+- evidence e inferenceRationale según las reglas de clasificación
+  anteriores.
 
 IMPORTANTE:
 Un escenario puede ser útil para diseñar pruebas
@@ -182,6 +209,9 @@ CALIDAD DEL ANÁLISIS:
 Antes de generar la respuesta, verificá internamente:
 
 - Que las reglas explícitas tengan evidencia.
+- Que los elementos explicit e inferred de businessRules,
+  positiveScenarios y negativeScenarios respeten la estructura
+  correspondiente de evidence e inferenceRationale.
 - Que las inferencias no se presenten como confirmadas.
 - Que los escenarios estén correctamente clasificados.
 - Que los resultados esperados pendientes

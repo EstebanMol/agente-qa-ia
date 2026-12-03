@@ -106,7 +106,27 @@ Cada decisión indica su estado:
 
 **Consecuencia técnica:** implementada en `src/index.js`. El proceso conserva el código `0` cuando finaliza exitosamente y establece `process.exitCode = 1` ante cualquier fallo. Se incorporaron pruebas de integración que verifican los códigos de salida y la detención de etapas posteriores.
 
-**Estado:** implementada y verificada. La suite completa finalizó con 113 tests aprobados y 0 fallidos.
+**Estado:** implementada y verificada en su cierre del 2026-12-01, cuando la suite finalizó con 113 tests aprobados y 0 fallidos. El resultado más reciente se registra en la decisión 11.
+
+## 11. Evidencia verificable en el análisis funcional
+
+**Decisión adoptada:** tratar cada elemento de `businessRules`, `positiveScenarios` y `negativeScenarios` como una afirmación identificada por su ID actual. `explicit` requiere una o más citas en `evidence` y `inferenceRationale` vacío. `inferred` requiere `evidence` vacío y una justificación no vacía. No se agregan IDs secundarios ni se divide una entidad en afirmaciones menores. `mixed` no se admite en el schema estricto; si una afirmación no puede separarse sin perder significado, el agente la clasifica como inferida y la justifica.
+
+**Verificación textual:** `validateAnalysis(analysis, requirement)` compara la cita completa con el requerimiento después de NFC, comparación sin distinguir mayúsculas, colapso de U+0020/U+0009/U+000D/U+000A y recorte externo limitado a esos caracteres. No aplica aproximación ni normaliza otros caracteres. Las citas duplicadas dentro de una afirmación se determinan después de normalizar y todas sus apariciones quedan sin verificar. La coincidencia automática acredita presencia textual, no suficiencia ni pertinencia semántica.
+
+**Métricas y flujo:** `validateAnalysis` devuelve `evidenceMetrics` con conteos de afirmaciones explícitas e inferidas, citas evaluadas/verificadas/sin coincidencia, tasa y `metricsStatus` (`complete` o `partial`). Las métricas dependientes de datos ausentes o inválidos son `null`; se preservan las métricas independientes computables. La tasa se redondea a dos decimales y con denominador cero vale cero. Los errores detienen la etapa QA; las advertencias no la bloquean. Se conserva `valid: boolean`.
+
+**Consecuencia técnica:** `src/index.js` entrega el requerimiento original a `validateAnalysis`, presenta las métricas y solo continúa al agente QA cuando no hay errores. Se preservan las validaciones previas de análisis, la cobertura QA, `executionReadiness` y los códigos de salida.
+
+**Estado:** implementada. La etapa 1 actualizó schema e instrucciones del agente; la etapa 2 implementó validación, comparación, métricas e integración CLI. La última suite ejecutada finalizó con 133 tests aprobados y 0 fallidos.
+
+## 12. Clasificación de procedencia en los casos QA
+
+**Decisión adoptada:** reutilizar `relatedRules` y `relatedScenarios`; cada caso debe referenciar al menos una fuente. Si todas las fuentes son explícitas, la clasificación QA esperada es `confirmed`; si al menos una es inferida, es `inferred`. Para fuentes mixtas prevalece `inferred`. El validador debe comprobar primero existencia y duplicación de referencias, luego clasificación válida de las fuentes, derivar la clasificación esperada y compararla con la generada.
+
+**Consecuencia técnica:** no se agregan identificadores ni estructuras paralelas. No se incorporan estados de casos provisionales ni métricas nuevas de cobertura. La procedencia no modifica `executionReadiness`, cobertura efectiva ni códigos de salida; se conservan las validaciones QA existentes.
+
+**Estado:** decisión aprobada; implementación pendiente para la siguiente etapa del proyecto.
 
 ## Decisiones o detalles no confirmados
 

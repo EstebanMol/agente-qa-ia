@@ -17,9 +17,10 @@ const functionalAnalysis = ({ invalid = false } = {}) => ({
     businessRules: [
         {
             id: "RN-01",
-            description: "La consulta utiliza el IMEI ingresado.",
+            description: "El sistema debe permitir consultar pedidos existentes.",
             classification: "explicit",
-            evidence: invalid ? "" : "La consulta utiliza el IMEI ingresado."
+            evidence: invalid ? [] : ["El sistema debe permitir consultar"],
+            inferenceRationale: ""
         }
     ],
     validations: [],
@@ -168,6 +169,8 @@ test("OPENAI_BASE_URL redirige el proceso completo al servidor local", { timeout
         assert.equal(result.signal, null);
         assert.equal(requests.length, 2);
         assert.ok(requests.every(request => request.url === "/v1/responses"));
+        assert.match(result.stdout, /MÉTRICAS DE EVIDENCIA/);
+        assert.match(result.stdout, /Citas verificadas: 1/);
         assert.match(result.stdout, /Procesamiento finalizado correctamente/);
     });
 });

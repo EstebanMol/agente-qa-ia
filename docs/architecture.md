@@ -77,7 +77,7 @@ Los schemas son objetos JavaScript compatibles con JSON Schema usados en el form
 - `openQuestions`
 - `risks`
 
-Incluye enumeraciones para clasificación explícita/inferida, estado de validaciones, prioridades y estado del resultado esperado. El contrato de casos generado por este agente es distinto del diseño de QA posterior: aquí `testData` es una lista de strings.
+Incluye enumeraciones para clasificación explícita/inferida, estado de validaciones, prioridades y estado del resultado esperado. En `businessRules`, `positiveScenarios` y `negativeScenarios`, cada elemento conserva su ID actual y contiene `classification` (`explicit` o `inferred`), `evidence` como array de strings e `inferenceRationale` como string requerido. `mixed` no está permitido por el schema estricto. Las instrucciones del agente piden dividir afirmaciones mixtas cuando sea posible; si no, clasificarlas como inferidas y justificarlas. El contrato de casos generado por este agente es distinto del diseño de QA posterior: aquí `testData` es una lista de strings.
 
 ### Diseño de QA
 
@@ -97,7 +97,13 @@ Actualmente `src/agents/qa-agent.js` aplica esta normalización únicamente a `v
 
 ### Validación del análisis
 
-`src/validators/analysis-validator.js` exporta `validateAnalysis(analysis)`, que devuelve `valid`, `errors` y `warnings`. Comprueba la existencia del análisis, IDs y evidencia de reglas según su clasificación, entre otros controles presentes en el código.
+`src/validators/analysis-validator.js` exporta `validateAnalysis(analysis, requirement)`, que devuelve `valid`, `errors`, `warnings` y `evidenceMetrics`. Valida las combinaciones de clasificación, citas y justificación en las tres colecciones de afirmaciones. Para `explicit`, exige una o más citas y justificación vacía; para `inferred`, exige citas vacías y justificación no vacía, y emite una advertencia que no bloquea el flujo. Rechaza `mixed` con un error específico en entradas directas al validador y distingue clasificaciones desconocidas.
+
+El validador contrasta cada cita explícita completa con el texto original del requerimiento. Normaliza ambos textos con Unicode NFC, comparación sin distinguir mayúsculas, colapso de espacio ASCII U+0020, tab U+0009, CR U+000D y LF U+000A, y recorte externo limitado a esos mismos cuatro caracteres. No aplica matching aproximado ni elimina acentos, puntuación, números, identificadores u otros caracteres. Detecta duplicados dentro de cada afirmación después de normalizar; todas las apariciones de una cita duplicada quedan sin verificar. Una coincidencia textual no evalúa suficiencia ni pertinencia semántica.
+
+`evidenceMetrics` informa conteos de afirmaciones explícitas e inferidas, citas evaluadas, verificadas y sin coincidencia, tasa de verificación y `metricsStatus` (`complete` o `partial`). Las métricas no computables se representan como `null`; la falta de una métrica no borra las métricas independientes que sí puedan calcularse. La tasa se redondea a dos decimales y es cero si no hay citas evaluadas. Los errores detienen QA; las advertencias permiten continuar.
+
+El contrato de los casos dentro del análisis funcional no se debe confundir con la clasificación de procedencia de los casos del agente QA. La derivación y validación de clasificación QA según las entidades de origen queda para la siguiente etapa.
 
 ### Validación del diseño QA
 
@@ -122,6 +128,7 @@ El punto de entrada también cuenta los datos de prueba por estado (`defined`, `
 Los tests usan el ejecutor integrado de Node (`node:test`) y están ubicados en `tests/`:
 
 - `analysis-validator.test.js`
+- `index-exit-code.test.js`
 - `qa-validator.test.js`
 - `json-normalizer.test.js`
 - `openai-client.test.js`
@@ -145,6 +152,4 @@ Comandos declarados en `package.json`:
 
 ## Componentes no comprobados o mejoras posibles
 
-El código relevado no permite afirmar que existan persistencia de resultados, una API web, una interfaz gráfica, ejecución automática de los casos diseñados, conexión con un gestor de pruebas o integración con CI/CD.
-
-Esas capacidades podrían evaluarse como mejoras futuras, pero no forman parte de la arquitectura implementada que se describe en este documento.
+No están implementadas y permanecen fuera del alcance del MVP: persistencia de resultados, API, interfaz web, versionado del requerimiento o análisis, historial de revisiones, revisión humana formal de afirmaciones y matching aproximado de citas. Tampoco se comprobó ejecución automática de los casos, conexión con un gestor de pruebas o integración con CI/CD. El producto continúa siendo una herramienta CLI.

@@ -74,7 +74,7 @@ async function main() {
         console.log("\n=== AGENTE DE ANALISIS FUNCIONAL ===");
 
         // ETAPA 2: Validación del análisis.
-        const validation = validateAnalysis(result.analysis);
+        const validation = validateAnalysis(result.analysis, requirement);
 
         console.log("\n=== VALIDACION DEL ANALISIS ===");
 
@@ -97,6 +97,20 @@ async function main() {
                 console.log(`- ${warning}`);
             });
         }
+
+        console.log("\n=== MÉTRICAS DE EVIDENCIA ===");
+        const evidenceMetrics = validation.evidenceMetrics;
+        console.log(`Estado de métricas: ${evidenceMetrics.metricsStatus}`);
+        console.log(`Afirmaciones explícitas: ${evidenceMetrics.totalExplicitClaims ?? "No disponible"}`);
+        console.log(`Afirmaciones inferidas: ${evidenceMetrics.totalInferredClaims ?? "No disponible"}`);
+        console.log(`Citas evaluadas: ${evidenceMetrics.totalCitationsEvaluated ?? "No disponible"}`);
+        console.log(`Citas verificadas: ${evidenceMetrics.verifiedCitations ?? "No disponible"}`);
+        console.log(`Citas sin coincidencia: ${evidenceMetrics.unmatchedCitations ?? "No disponible"}`);
+        console.log(
+            `Tasa de verificación: ${evidenceMetrics.evidenceVerificationRate === null
+                ? "No disponible"
+                : `${evidenceMetrics.evidenceVerificationRate}%`}`
+        );
 
         if (!validation.valid) {
             throw new Error(

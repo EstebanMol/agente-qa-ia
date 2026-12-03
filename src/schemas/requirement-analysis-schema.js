@@ -45,13 +45,18 @@ export const requirementAnalysisSchema = {
                         type: "string",
                         enum: ["explicit", "inferred"]
                     },
-                    evidence: { type: "string" }
+                    evidence: {
+                        type: "array",
+                        items: { type: "string" }
+                    },
+                    inferenceRationale: { type: "string" }
                 },
                 required: [
                     "id",
                     "description",
                     "classification",
-                    "evidence"
+                    "evidence",
+                    "inferenceRationale"
                 ]
             }
         },
@@ -84,13 +89,18 @@ export const requirementAnalysisSchema = {
                         type: "string",
                         enum: ["explicit", "inferred"]
                     },
-                    evidence: { type: "string" }
+                    evidence: {
+                        type: "array",
+                        items: { type: "string" }
+                    },
+                    inferenceRationale: { type: "string" }
                 },
                 required: [
                     "id",
                     "description",
                     "classification",
-                    "evidence"
+                    "evidence",
+                    "inferenceRationale"
                 ]
             }
         },
@@ -107,13 +117,18 @@ export const requirementAnalysisSchema = {
                         type: "string",
                         enum: ["explicit", "inferred"]
                     },
-                    evidence: { type: "string" }
+                    evidence: {
+                        type: "array",
+                        items: { type: "string" }
+                    },
+                    inferenceRationale: { type: "string" }
                 },
                 required: [
                     "id",
                     "description",
                     "classification",
-                    "evidence"
+                    "evidence",
+                    "inferenceRationale"
                 ]
             }
         },

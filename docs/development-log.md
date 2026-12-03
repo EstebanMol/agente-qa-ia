@@ -4,6 +4,8 @@
 
 **Comprobado:** La aplicación lee `input/requirement.txt`, genera un análisis funcional con el agente de requerimientos, lo valida y, si es válido, lo entrega al agente QA para diseñar casos de prueba. Valida el diseño, muestra resultados y métricas en consola y termina. No se comprobó persistencia, ejecución automática de casos ni una interfaz web.
 
+**Estado de trazabilidad MVP:** etapas 1 y 2 completadas. La evidencia del análisis funcional se estructura y verifica contra la fuente; la integración QA de procedencia por referencias es el siguiente objetivo y sigue pendiente.
+
 ## Avances recientes
 
 **Historial confirmado en Git** (`main`, alineada con `origin/main` al momento del relevamiento):
@@ -19,9 +21,17 @@
 
 El código actual incluye los módulos y controles asociados a esos avances. `AGENTS.md` y los documentos de `docs/` están rastreados en el repositorio.
 
+## Cierre de etapas 1 y 2 de trazabilidad — 2026-12-03
+
+**Comprobado:** El schema de análisis define `evidence` como array de strings y requiere `inferenceRationale` en `businessRules`, `positiveScenarios` y `negativeScenarios`. El enum estricto conserva `explicit` e `inferred`; las instrucciones piden dividir afirmaciones mixtas o, si no es posible, clasificarlas como inferidas con justificación.
+
+`validateAnalysis(analysis, requirement)` valida esas combinaciones y verifica citas completas con NFC, comparación sin distinguir mayúsculas, colapso y recorte externo limitados a espacio ASCII, tab, CR y LF. Detecta citas duplicadas dentro de cada afirmación; todas las apariciones duplicadas quedan sin verificar. Devuelve `evidenceMetrics` con estado `complete` o `partial`, preservando métricas independientes calculables. En `src/index.js`, los errores bloquean QA y las advertencias permiten continuar.
+
+Se conservaron las validaciones previas del análisis, cobertura efectiva QA, `executionReadiness` y códigos de salida. La integración que deriva y valida la clasificación QA a partir de las fuentes no forma parte de estas etapas y queda pendiente.
+
 ## Calidad y pruebas
 
-**Último resultado comprobado (2026-12-01):** `npm.cmd test` finalizó con **113 tests aprobados y 0 fallidos**. La suite cubre validadores de análisis y QA, normalización JSON, cliente y errores OpenAI, y pruebas de integración del flujo y sus códigos de salida. No se ejecutaron pruebas nuevas durante la revisión de contexto ni durante esta actualización documental.
+**Último resultado comprobado antes de esta actualización documental (2026-12-03):** `npm.cmd test` finalizó con **133 tests aprobados y 0 fallidos**. `git diff --check` finalizó sin errores. No se ejecutaron tests durante esta actualización documental.
 
 El comando `npm test` no pudo ejecutarse directamente porque PowerShell bloqueó `npm.ps1` según la política de ejecución. Se ejecutó el comando equivalente `npm.cmd test`.
 
@@ -37,11 +47,9 @@ El comando `npm test` no pudo ejecutarse directamente porque PowerShell bloqueó
 
 Estas ideas no representan funcionalidades existentes ni objetivos aprobados.
 
-## Próxima tarea
+## Definición inicial de trazabilidad de evidencia — cerrada
 
-**Prioridad acordada para la siguiente etapa:** auditar la trazabilidad de la evidencia del análisis funcional. La auditoría revisará cómo se genera, conserva y valida la evidencia explícita, incluyendo la relación entre esa evidencia y el requerimiento original.
-
-Antes de implementar cambios, se deberá definir y acordar el contrato funcional para comparar evidencia con el requerimiento, contemplando diferencias de formato y evitando falsos rechazos. La implementación no debe iniciarse hasta que ese contrato esté acordado. Esta prioridad es una tarea futura; no representa una funcionalidad implementada ni autoriza cambios de código por sí sola.
+La prioridad original fue auditar la evidencia y acordar una política de comparación con el requerimiento antes de implementar. Ese contrato se aprobó, se implementó en las etapas 1 y 2 descritas arriba y fue aprobado técnicamente. La definición pendiente ya no bloquea el desarrollo.
 
 ## Auditoría de validaciones — 2026-11-30
 
@@ -91,7 +99,8 @@ La auditoría inicial no modificó código ni ejecutó tests; la implementación
 
 ## Punto de reanudación
 
-- Último estado confirmado al 2026-12-01: rama `main`, sincronizada con `origin/main`, commit `5c2c1b6` (`Actualiza estado y punto de reanudación del proyecto`) y directorio de trabajo limpio.
-- Para esta actualización documental, se comprobó que `main` sigue sincronizada con `origin/main`, que el último commit es `5c2c1b6` y que el directorio está limpio antes de editar este archivo. La actualización no modifica el código ni ejecuta pruebas.
+- Al iniciar el cierre documental había cambios locales sin commit de las etapas 1 y 2. No se hizo commit ni push durante esas etapas ni durante esta actualización.
+- La última suite comprobada antes de esta actualización documental tuvo 133 tests aprobados y 0 fallidos; durante esta actualización no se ejecutaron tests.
 - Antes de iniciar una nueva tarea, leer `AGENTS.md`, `docs/architecture.md`, `docs/technical-decisions.md` y `docs/development-log.md`.
-- Próxima etapa: iniciar la auditoría de trazabilidad de evidencia del análisis funcional. Revisar generación, conservación y validación de evidencia explícita; definir y acordar primero la política de comparación con el requerimiento original, incluidas las diferencias de formato, para evitar falsos rechazos. No iniciar la implementación hasta acordar ese contrato funcional.
+- Próxima etapa: integrar la trazabilidad de procedencia en `src/agents/qa-agent.js` y `src/validators/qa-validator.js`: exigir fuentes en cada caso y validar la clasificación `confirmed`/`inferred` según las clasificaciones de `relatedRules` y `relatedScenarios`. Revisar y actualizar sus tests. No alterar cobertura efectiva, `executionReadiness` ni códigos de salida.
+- Siguen fuera del alcance actual: persistencia, API, interfaz web, versionado, historial de revisiones, revisión humana formal y matching aproximado de citas.
