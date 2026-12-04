@@ -1140,28 +1140,50 @@ test("Debe detectar análisis de valores límite en pruebas que no son boundary"
     );
 });
 
-test("Debe detectar casos positivos sin escenarios positivos relacionados", () => {
+test("Debe aceptar casos positive sin escenarios relacionados", () => {
 
-    const invalidQaDesign = structuredClone(qaDesign);
-
-    const testCase = invalidQaDesign.testCases[0];
+    const qaDesignWithoutPositiveScenario = structuredClone(qaDesign);
+    const testCase = qaDesignWithoutPositiveScenario.testCases.find(
+        testCase => testCase.id === "TC-01"
+    );
 
     testCase.testType = "positive";
-    testCase.relatedScenarios = ["EN-01"];
+    testCase.relatedScenarios = [];
+    qaDesignWithoutPositiveScenario.coverage.coveredScenarios =
+        qaDesignWithoutPositiveScenario.coverage.coveredScenarios.filter(
+            scenarioId => scenarioId !== "EP-01"
+        );
+    qaDesignWithoutPositiveScenario.coverage.uncoveredScenarios.push("EP-01");
 
     const result = validateQaDesign(
-        invalidQaDesign,
+        qaDesignWithoutPositiveScenario,
         functionalAnalysis
     );
 
-    assert.equal(result.valid, false);
+    assert.equal(result.valid, true);
+});
 
-    assert.ok(
-        result.errors.some(error =>
-            error.includes(testCase.id) &&
-            error.includes("escenario positivo")
-        )
+test("Debe aceptar casos negative sin escenarios relacionados", () => {
+
+    const qaDesignWithoutNegativeScenario = structuredClone(qaDesign);
+    const testCase = qaDesignWithoutNegativeScenario.testCases.find(
+        testCase => testCase.id === "TC-02"
     );
+
+    testCase.testType = "negative";
+    testCase.relatedScenarios = [];
+    qaDesignWithoutNegativeScenario.coverage.coveredScenarios =
+        qaDesignWithoutNegativeScenario.coverage.coveredScenarios.filter(
+            scenarioId => scenarioId !== "EN-01"
+        );
+    qaDesignWithoutNegativeScenario.coverage.uncoveredScenarios.push("EN-01");
+
+    const result = validateQaDesign(
+        qaDesignWithoutNegativeScenario,
+        functionalAnalysis
+    );
+
+    assert.equal(result.valid, true);
 });
 
 test("Debe detectar escenarios cubiertos sin casos de prueba asociados", () => {

@@ -17,9 +17,9 @@ const functionalAnalysis = ({ invalid = false } = {}) => ({
     businessRules: [
         {
             id: "RN-01",
-            description: "El sistema debe permitir consultar pedidos existentes.",
+            description: "El MPA ofrece un servicio de solo lectura",
             classification: "explicit",
-            evidence: invalid ? [] : ["El sistema debe permitir consultar"],
+            evidence: invalid ? [] : ["El MPA ofrece un servicio de solo lectura"],
             inferenceRationale: ""
         }
     ],

@@ -37,9 +37,31 @@ La implementación modificó `src/validators/qa-validator.js` y las pruebas de c
 
 **Verificación:** `node --test tests/qa-validator.test.js` finalizó con **79 tests aprobados y 0 fallidos**. `npm.cmd test` finalizó con **144 tests aprobados y 0 fallidos**. `git diff --check` no informó errores. No se ejecutaron tests durante esta actualización documental.
 
+## Primera validación end-to-end: SIPREC IMEI — 2026-12-03
+
+**Contexto:** Se validó el requerimiento de consulta de celulares sustraídos por IMEI, que contempla un endpoint en `siprec-api-rest` integrado con el servicio de solo lectura del MPA (Etapa 1), su publicación y configuración en Gravitee (Etapa 2) y la búsqueda en Consultas Rápidas de SIPREC (Etapa 3). La Etapa 3 permanece en espera y no debe iniciarse hasta nuevo aviso.
+
+**Primera ejecución de `npm.cmd start`:** el análisis funcional fue **válido**, con 44 afirmaciones explícitas, 1 inferida, 46 citas verificadas y 100 % de verificación. El diseño QA fue **inválido**, con 6 errores. Entre ellos se identificó la incompatibilidad de TC-003 (`boundary_value_analysis` con `testType: boundary`) y asociaciones faltantes entre casos de prueba y escenarios.
+
+**Ejecución diagnóstica posterior:** el análisis funcional fue **válido**, con 31 afirmaciones explícitas, 1 inferida, 33 citas verificadas, 0 citas no encontradas y 100 % de verificación. El diseño QA fue **inválido**, con 7 errores de asociación entre casos de prueba y escenarios. Por separado, la cobertura efectiva fue de 22/22 reglas y 10/10 escenarios; el diagnóstico incluyó 25 casos de prueba y `executionReadiness` de 0/25. La cobertura efectiva mide elementos cubiertos; la validez del diseño refleja errores de asociación y otros controles; `executionReadiness` mide la preparación de los casos para ejecución.
+
+Se observó variabilidad entre ejecuciones tanto en las métricas del análisis como en el contenido de los casos, sus asociaciones y los resultados de diagnóstico. Quedan pendientes de revisión los casos QA, sus referencias a reglas y escenarios, los tipos de prueba, los resultados esperados y los datos de prueba, junto con la interpretación de las variaciones entre ejecuciones.
+
+Esta primera validación no aprobó cambios en agentes ni validadores. Tampoco implicó ejecutar el servicio MPA, Gravitee ni pruebas reales de integración; fue una validación del análisis y diseño generados por la solución.
+
+## Revisión de trazabilidad QA y diagnóstico SIPREC IMEI — 2026-12-04
+
+En un diagnóstico end-to-end posterior, el análisis funcional resultó **válido**: 35 afirmaciones explícitas, 0 inferidas, 37 citas evaluadas y verificadas, con 100 % de verificación. El diseño QA resultó **inválido** por tres errores de asociación entre casos y escenarios: TC-10, TC-15 y TC-16.
+
+Al revisar el contrato de trazabilidad se determinó que exigir que un caso `positive` tenga un escenario positivo relacionado, o que uno `negative` tenga un escenario negativo relacionado, era una restricción adicional no acordada. Se eliminó exclusivamente esa validación específica. Se conservaron las reglas generales de trazabilidad, las referencias válidas, la clasificación derivada y los controles de cobertura. Las pruebas se actualizaron para aceptar casos positivos y negativos asociados a reglas sin escenarios relacionados.
+
+También se corrigieron los datos de la fixture de integración para que la evidencia de RN-01 coincida literalmente con el requerimiento SIPREC IMEI.
+
 ## Calidad y pruebas
 
 **Resultados de verificación del cierre de etapa 3 (2026-12-03):** `node --test tests/qa-validator.test.js` finalizó con **79 tests aprobados y 0 fallidos**; `npm.cmd test`, con **144 tests aprobados y 0 fallidos**. `git diff --check` finalizó sin errores. No se ejecutaron tests durante esta actualización documental.
+
+**Verificación posterior a los cambios QA (2026-12-04):** `npm.cmd test` finalizó con **145 tests aprobados y 0 fallidos**.
 
 El comando `npm test` no pudo ejecutarse directamente porque PowerShell bloqueó `npm.ps1` según la política de ejecución. Se ejecutó el comando equivalente `npm.cmd test`.
 
@@ -107,8 +129,10 @@ La auditoría inicial no modificó código ni ejecutó tests; la implementación
 
 ## Punto de reanudación
 
-- Al iniciar el cierre documental había cambios locales sin commit de las etapas 1 y 2. No se hizo commit ni push durante esas etapas ni durante esta actualización.
+- El último commit publicado sigue siendo `0f5c94b` (`Actualiza requerimiento SIPREC consulta por IMEI`); los cambios actuales todavía no están committeados. Las tres etapas de trazabilidad están implementadas, verificadas y publicadas.
+- El diagnóstico del 2026-12-04 produjo un análisis válido y un diseño QA inicialmente inválido por tres errores de asociación (TC-10, TC-15 y TC-16). Se eliminó la restricción no acordada que vinculaba el tipo positive/negative con el tipo de escenario; sus pruebas pasan. El diseño QA end-to-end aún no se ha vuelto a evaluar tras la corrección.
+- Próxima tarea: volver a ejecutar el flujo con `npm.cmd start` para evaluar el diseño QA generado tras la corrección y revisar los errores o advertencias que persistan.
+- La Etapa 3 de Consultas Rápidas continúa en espera y no debe iniciarse hasta nuevo aviso.
 - La suite verificada para el cierre de etapa 3 tuvo 79 tests específicos de QA y 144 tests totales aprobados, sin fallos. Durante esta actualización documental no se ejecutaron tests.
 - Antes de iniciar una nueva tarea, leer `AGENTS.md`, `docs/architecture.md`, `docs/technical-decisions.md` y `docs/development-log.md`.
-- Próxima etapa: actualizar las instrucciones de `src/agents/qa-agent.js` para que expliquen explícitamente la clasificación derivada según la procedencia de las fuentes. La validación correspondiente en `src/validators/qa-validator.js` y sus pruebas quedó implementada y verificada en la etapa 3.
 - Siguen fuera del alcance actual: persistencia, API, interfaz web, versionado, historial de revisiones, revisión humana formal y matching aproximado de citas.

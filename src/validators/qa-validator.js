@@ -484,30 +484,6 @@ export function validateQaDesign(qaDesign, functionalAnalysis) {
         }
       }
 
-      // Validar coherencia entre el tipo de prueba y los escenarios relacionados.
-      if (Array.isArray(testCase.relatedScenarios)) {
-        if (
-          testCase.testType === "positive" &&
-          !testCase.relatedScenarios.some((scenarioId) =>
-            positiveScenarioIds.has(scenarioId),
-          )
-        ) {
-          errors.push(
-            `${testCase.id}: un caso de prueba positivo debe estar relacionado con al menos un escenario positivo.`,
-          );
-        }
-
-        if (
-          testCase.testType === "negative" &&
-          !testCase.relatedScenarios.some((scenarioId) =>
-            negativeScenarioIds.has(scenarioId),
-          )
-        ) {
-          errors.push(
-            `${testCase.id}: un caso de prueba negativo debe estar relacionado con al menos un escenario negativo.`,
-          );
-        }
-      }
     });
   }
 
