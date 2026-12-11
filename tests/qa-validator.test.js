@@ -947,6 +947,23 @@ test("Debe aceptar distintos tipos de valores en datos de prueba", () => {
     assert.equal(result.valid, true);
 });
 
+test("Debe aceptar objetos y arrays vacíos en datos de prueba definidos y de ejemplo", () => {
+    const validQaDesign = structuredClone(qaDesign);
+    const testData = validQaDesign.testCases[0].testData;
+
+    testData.push(
+        { name: "Objeto definido", value: {}, status: "defined" },
+        { name: "Array definido", value: [], status: "defined" },
+        { name: "Objeto de ejemplo", value: {}, status: "example" },
+        { name: "Array de ejemplo", value: [], status: "example" }
+    );
+
+    const result = validateQaDesign(validQaDesign, functionalAnalysis);
+
+    assert.equal(result.valid, true);
+    assert.equal(result.errors.length, 0);
+});
+
 test("Debe detectar tipos de valores no permitidos en datos de prueba", () => {
     const invalidQaDesign = structuredClone(qaDesign);
 

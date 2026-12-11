@@ -8,6 +8,12 @@
 
 ## Avances recientes
 
+### Ampliación de pruebas para valores vacíos en `testData` — 2026-12-11
+
+Se agregó una prueba para verificar que los objetos vacíos (`{}`) y arrays vacíos (`[]`) sean aceptados en `testData` con los estados `defined` y `example`. La implementación existente de `src/validators/qa-validator.js` ya acepta correctamente estos valores, por lo que no fue necesario modificarla.
+
+**Verificación:** `npm.cmd test` finalizó con **146 tests aprobados y 0 fallidos**.
+
 **Historial confirmado en Git** (`main`, alineada con `origin/main` al momento del relevamiento):
 
 - `45e1eda` — Refactoriza servicio OpenAI y agrega manejo de errores.
