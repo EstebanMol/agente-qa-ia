@@ -947,6 +947,76 @@ test("Debe aceptar distintos tipos de valores en datos de prueba", () => {
     assert.equal(result.valid, true);
 });
 
+test("Debe aceptar un objeto compartido por dos propiedades en el valor de testData", () => {
+    const validQaDesign = structuredClone(qaDesign);
+    const sharedObject = { codigo: "A-01" };
+    validQaDesign.testCases[0].testData[0].value = {
+        primero: sharedObject,
+        segundo: sharedObject
+    };
+
+    const result = validateQaDesign(validQaDesign, functionalAnalysis);
+
+    assert.equal(result.valid, true);
+});
+
+test("Debe aceptar un array compartido por dos propiedades en el valor de testData", () => {
+    const validQaDesign = structuredClone(qaDesign);
+    const sharedArray = ["A-01", "A-02"];
+    validQaDesign.testCases[0].testData[0].value = {
+        primero: sharedArray,
+        segundo: sharedArray
+    };
+
+    const result = validateQaDesign(validQaDesign, functionalAnalysis);
+
+    assert.equal(result.valid, true);
+});
+
+test("Debe rechazar una referencia circular directa en el valor de testData", () => {
+    const invalidQaDesign = structuredClone(qaDesign);
+    const circularObject = {};
+    circularObject.self = circularObject;
+    invalidQaDesign.testCases[0].testData[0].value = circularObject;
+
+    const result = validateQaDesign(invalidQaDesign, functionalAnalysis);
+
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error =>
+        error.includes("tipo de value no permitido")
+    ));
+});
+
+test("Debe rechazar una referencia circular indirecta en el valor de testData", () => {
+    const invalidQaDesign = structuredClone(qaDesign);
+    const firstObject = {};
+    const secondObject = {};
+    firstObject.next = secondObject;
+    secondObject.next = firstObject;
+    invalidQaDesign.testCases[0].testData[0].value = firstObject;
+
+    const result = validateQaDesign(invalidQaDesign, functionalAnalysis);
+
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some(error =>
+        error.includes("tipo de value no permitido")
+    ));
+});
+
+test("Debe aceptar referencias compartidas junto con objetos independientes sin ciclos", () => {
+    const validQaDesign = structuredClone(qaDesign);
+    const sharedObject = { codigo: "A-01" };
+    validQaDesign.testCases[0].testData[0].value = {
+        primero: sharedObject,
+        segundo: sharedObject,
+        independiente: { codigo: "B-02" }
+    };
+
+    const result = validateQaDesign(validQaDesign, functionalAnalysis);
+
+    assert.equal(result.valid, true);
+});
+
 test("Debe aceptar objetos y arrays vacíos en datos de prueba definidos y de ejemplo", () => {
     const validQaDesign = structuredClone(qaDesign);
     const testData = validQaDesign.testCases[0].testData;

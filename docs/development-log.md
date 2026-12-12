@@ -8,6 +8,14 @@
 
 ## Avances recientes
 
+### Ampliación de cobertura de `isJsonValue()` — 2026-12-12
+
+Se incorporaron **cinco pruebas** en `tests/qa-validator.test.js` para documentar el comportamiento de `isJsonValue()` ante referencias compartidas y circulares. Las pruebas confirman la aceptación de objetos y arrays compartidos, el rechazo de referencias circulares directas e indirectas y la aceptación de referencias compartidas combinadas con objetos independientes, siempre que no existan ciclos.
+
+La implementación existente de `src/validators/qa-validator.js` ya resuelve correctamente estos escenarios, por lo que no necesitó modificaciones.
+
+**Verificación:** `npm.cmd test` finalizó con **151 tests aprobados y 0 fallidos**.
+
 ### Ampliación de pruebas para valores vacíos en `testData` — 2026-12-11
 
 Se agregó una prueba para verificar que los objetos vacíos (`{}`) y arrays vacíos (`[]`) sean aceptados en `testData` con los estados `defined` y `example`. La implementación existente de `src/validators/qa-validator.js` ya acepta correctamente estos valores, por lo que no fue necesario modificarla.
